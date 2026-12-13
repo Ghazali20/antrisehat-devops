@@ -11,7 +11,7 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
     networks:
-      - antrisehat-net
+      - backend
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-rootsecret}"]
       interval: 10s
@@ -21,9 +21,6 @@ services:
 
   app:
     image: ${DOCKERHUB_IMAGE:-rafliriandraa/antrisehat:latest}
-    build:
-      context: .
-      target: production
     container_name: antrisehat-app
     restart: unless-stopped
     env_file:
@@ -38,7 +35,8 @@ services:
       db:
         condition: service_healthy
     networks:
-      - antrisehat-net
+      - frontend
+      - backend
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 15s
@@ -60,14 +58,15 @@ services:
       db:
         condition: service_healthy
     networks:
-      - antrisehat-net
+      - backend
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        echo "Scheduler Reset Antrean Harian AntriSehat aktif..."
+        echo "[$$(date '+%Y-%m-%d %H:%M:%S')] Scheduler Reset Antrean Harian AntriSehat aktif..."
         while true; do
           CURRENT_TIME=$$(date +%H:%M)
           if [ "$$CURRENT_TIME" = "00:00" ]; then
+            echo "[$$(date '+%Y-%m-%d %H:%M:%S')] Menjalankan reset antrean harian..."
             php artisan queue:reset-daily
             sleep 65
           fi
@@ -75,8 +74,11 @@ services:
         done
 
 networks:
-  antrisehat-net:
+  frontend:
     driver: bridge
+  backend:
+    driver: bridge
+    internal: true
 
 volumes:
   mysql_data:
