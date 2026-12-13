@@ -5,9 +5,16 @@ if [ ! -f .env ] && [ -f .env.example ]; then
     cp .env.example .env
 fi
 
-if [ -z "$APP_KEY" ]; then
-    php artisan key:generate --force
-fi
+case "$APP_KEY" in
+    base64:*) ;;
+    *)
+        GENERATED_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')"
+        export APP_KEY="$GENERATED_KEY"
+        if [ -f .env ]; then
+            sed -i "s|^APP_KEY=.*|APP_KEY=${GENERATED_KEY}|" .env
+        fi
+        ;;
+esac
 
 # Tunggu database MySQL siap menerima koneksi
 if [ "$DB_CONNECTION" = "mysql" ]; then
