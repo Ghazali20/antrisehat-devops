@@ -1,12 +1,21 @@
 <?php
 
-test('that true is true', function () {
-    expect(true)->toBeTrue();
-});
+namespace Tests\Unit;
 
-test('qa environment and application configuration check', function () {
-    expect(PHP_VERSION_ID)->toBeGreaterThanOrEqual(80200);
-    expect(file_exists(__DIR__ . '/../../composer.json'))->toBeTrue();
-    expect(file_exists(__DIR__ . '/../../Dockerfile'))->toBeTrue();
-    expect(file_exists(__DIR__ . '/../../compose.yaml'))->toBeTrue();
-});
+use PHPUnit\Framework\TestCase;
+
+class ExampleTest extends TestCase
+{
+    public function test_that_true_is_true(): void
+    {
+        $this->assertTrue(true);
+    }
+
+    public function test_qa_environment_and_application_configuration_check(): void
+    {
+        $this->assertGreaterThanOrEqual(80200, PHP_VERSION_ID);
+        $this->assertFileExists(__DIR__ . '/../../composer.json');
+        $this->assertFileExists(__DIR__ . '/../../Dockerfile');
+        $this->assertFileExists(__DIR__ . '/../../compose.yaml');
+    }
+}

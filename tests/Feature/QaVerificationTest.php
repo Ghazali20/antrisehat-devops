@@ -1,11 +1,23 @@
 <?php
 
-test("application health endpoint returns ok status", function () {
-    $response = $this->get("/health");
-    $response->assertStatus(200);
-});
+namespace Tests\Feature;
 
-test("landing page loads without server error", function () {
-    $response = $this->get("/");
-    expect($response->status())->toBeLessThan(500);
-});
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class QaVerificationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_application_health_endpoint_returns_ok_status(): void
+    {
+        $response = $this->get('/health');
+        $response->assertStatus(200);
+    }
+
+    public function test_landing_page_loads_without_server_error(): void
+    {
+        $response = $this->get('/');
+        $this->assertLessThan(500, $response->status());
+    }
+}
