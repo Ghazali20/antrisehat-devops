@@ -17,23 +17,31 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 
 COPY composer.json composer.lock ./
-RUN composer install --no-interaction --prefer-dist --optimize-autoloader --no-scripts
 
-COPY . .
-
-RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
-    && chmod -R 775 storage bootstrap/cache
-
-# Stage 2: Target Test (Untuk Stage Test di Jenkins)
+# Stage 2: Target Test (Lengkap dengan dev-dependencies & .env testing agar bebas WARN)
 FROM base AS test
+RUN composer install --no-interaction --prefer-dist --no-scripts
+COPY . .
+RUN cp .env.example .env \
+    && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache \
+    && php artisan key:generate --force
 ENV APP_ENV=testing
-ENV APP_KEY=base64:2fl+Ktvkfl+Fuz4Qp/A75G2RTiWVA/ZoKZvp6fiiM10=
 ENV DB_CONNECTION=sqlite
 ENV DB_DATABASE=:memory:
+ENV CACHE_STORE=array
+ENV SESSION_DRIVER=array
 CMD ["php", "artisan", "test"]
 
-# Stage 3: Target Production (Image Akhir untuk Docker Hub)
+# Stage 3: Target Production (Hanya dependensi produksi dengan --no-dev)
 FROM base AS production
+RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts
+COPY . .
+RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache \
+    && cp .env.example .env \
+    && php artisan key:generate --force
+
 EXPOSE 8000
 
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh

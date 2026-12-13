@@ -1,6 +1,11 @@
 pipeline {
     agent any
 
+    triggers {
+        githubPush()
+        cron('H 1 * * *')
+    }
+
     environment {
         DOCKERHUB_USER  = 'rafliriandraa'
         IMAGE_NAME      = "${DOCKERHUB_USER}/antrisehat"
@@ -47,6 +52,7 @@ pipeline {
                     }
                     $env:DOCKERHUB_IMAGE = "$env:IMAGE_NAME`:$env:IMAGE_TAG"
                     docker compose down --remove-orphans
+                    docker compose pull
                     docker compose up -d
                 '''
             }
@@ -75,6 +81,12 @@ pipeline {
     }
 
     post {
+        success {
+            echo "Pipeline AntriSehat Build #${BUILD_NUMBER} selesai dengan status SUCCESS."
+        }
+        failure {
+            echo "Pipeline AntriSehat Build #${BUILD_NUMBER} GAGAL pada salah satu stage. Cek Console Output untuk detail error."
+        }
         always {
             bat 'docker rmi antrisehat-test:%IMAGE_TAG% 2>nul || exit /b 0'
         }
