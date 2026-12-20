@@ -40,7 +40,9 @@ COPY . .
 RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache \
     && cp .env.example .env \
-    && php artisan key:generate --force
+    && APP_KEY_VAL="base64:$(php -r 'echo base64_encode(random_bytes(32));')" \
+    && sed -i "s|^APP_KEY=.*|APP_KEY=${APP_KEY_VAL}|" .env \
+    && rm -f bootstrap/cache/packages.php bootstrap/cache/services.php
 
 EXPOSE 8000
 
