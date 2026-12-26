@@ -8,7 +8,7 @@ Aplikasi web manajemen antrean layanan kesehatan dan klinik berbasis **Laravel 1
 
 ---
 
-## Fitur Utama & Aturan Bisnis (Studi Kasus K05)
+## Fitur Utama & Aturan Bisnis (Studi Kasus K05)coba cek
 
 - **Portal Pendaftaran Antrean Pasien:** Akses publik tanpa autentikasi untuk pendaftaran mandiri antrean layanan klinik.
 - **Role-Based Access Control (RBAC):** Dashboard operasional terproteksi untuk peran Admin, Dokter, dan Operator.
